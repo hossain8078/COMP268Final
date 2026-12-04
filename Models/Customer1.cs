@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace WWI.WebAPI.Models;
 
-//This class is a database view
+// This class is a database view
 public partial class Customer1
 {
     public int CustomerId { get; set; }
