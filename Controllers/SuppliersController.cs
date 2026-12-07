@@ -10,9 +10,10 @@ namespace WWI.WebAPI.Controllers
     public class SuppliersController : ControllerBase
     {
         private ISupplierService _supplierService;
-        private ILogger<SupplierService> _logger;
+        // FIX (Alamgir): logger type was ILogger<SupplierService>; it must match this controller
+        private ILogger<SuppliersController> _logger;
 
-        public SuppliersController(ISupplierService supplierService, ILogger<SupplierService> logger)
+        public SuppliersController(ISupplierService supplierService, ILogger<SuppliersController> logger)
         {
             _supplierService = supplierService;
             _logger = logger;
