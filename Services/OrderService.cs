@@ -57,6 +57,22 @@ namespace WWI.WebAPI.Services
             return result;
         }
 
+        /// <summary>
+        /// US2: order details and delivery status. Returns null when the order does not exist
+        /// or belongs to another customer (AC8), so the controller can return 404.
+        /// </summary>
+        public async Task<OrderDetailsDTO?> GetCustomerOrderDetailsAsync(int orderId, int customerId)
+        {
+            Order? order = await _orderRepo.GetCustomerOrderWithDetailsAsync(orderId, customerId);
+            if (order == null)
+            {
+                _logger.LogWarning("Order {OrderId} not found for customer {CustomerId}", orderId, customerId);
+                return null;
+            }
+
+            return MapToDetails(order, DateOnly.FromDateTime(DateTime.Today));
+        }
+
         private static OrderSummaryDTO MapToSummary(Order order)
         {
             return new OrderSummaryDTO
@@ -65,6 +81,85 @@ namespace WWI.WebAPI.Services
                 OrderDate = order.OrderDate,
                 CustomerPurchaseOrderNumber = order.CustomerPurchaseOrderNumber,
                 ExpectedDeliveryDate = order.ExpectedDeliveryDate
+            };
+        }
+
+        /// <summary>
+        /// Maps an order to its details DTO and works out the delivery status:
+        ///   Received  - no picking time and no invoice (AC2)
+        ///   Packed    - PickingCompletedWhen is set, no invoice (AC3)
+        ///   Invoiced  - an invoice exists without ConfirmedDeliveryTime (AC4)
+        ///   Delivered - the invoice has ConfirmedDeliveryTime (AC5)
+        /// </summary>
+        private static OrderDetailsDTO MapToDetails(Order order, DateOnly today)
+        {
+            // Credit notes reverse an invoice, so only a real invoice counts as dispatch
+            Invoice? invoice = order.Invoices
+                .Where(i => !i.IsCreditNote)
+                .OrderBy(i => i.InvoiceDate)
+                .FirstOrDefault();
+
+            bool isPacked = order.PickingCompletedWhen.HasValue;
+            bool isInvoiced = invoice != null;
+            bool isDelivered = invoice?.ConfirmedDeliveryTime != null;
+
+            string status;
+            string statusMessage;
+            if (isDelivered)
+            {
+                status = "Delivered";
+                statusMessage = "Delivered";
+            }
+            else if (isInvoiced)
+            {
+                status = "Invoiced";
+                statusMessage = "Invoiced, awaiting delivery confirmation";
+            }
+            else if (isPacked)
+            {
+                status = "Packed";
+                statusMessage = "Packed and ready for dispatch";
+            }
+            else
+            {
+                status = "Received";
+                statusMessage = "Order received";
+            }
+
+            List<OrderLineDTO> lines = order.OrderLines
+                .OrderBy(l => l.OrderLineId)
+                .Select(l => new OrderLineDTO
+                {
+                    StockItemId = l.StockItemId,
+                    Description = l.Description,
+                    Quantity = l.Quantity,
+                    UnitPrice = l.UnitPrice ?? 0m,
+                    LineTotal = l.Quantity * (l.UnitPrice ?? 0m)
+                })
+                .ToList();
+
+            return new OrderDetailsDTO
+            {
+                OrderId = order.OrderId,
+                OrderDate = order.OrderDate,
+                ExpectedDeliveryDate = order.ExpectedDeliveryDate,
+                CustomerPurchaseOrderNumber = order.CustomerPurchaseOrderNumber,
+                Status = status,
+                StatusMessage = statusMessage,
+                Steps = new List<OrderStatusStepDTO>
+                {
+                    new OrderStatusStepDTO { Name = "Received", IsComplete = true },
+                    new OrderStatusStepDTO { Name = "Packed", IsComplete = isPacked || isInvoiced },
+                    new OrderStatusStepDTO { Name = "Invoiced", IsComplete = isInvoiced },
+                    new OrderStatusStepDTO { Name = "Delivered", IsComplete = isDelivered }
+                },
+                IsDelayed = !isDelivered && order.ExpectedDeliveryDate < today, // AC7
+                PickingCompletedWhen = order.PickingCompletedWhen,
+                InvoiceDate = invoice?.InvoiceDate,
+                ConfirmedDeliveryTime = invoice?.ConfirmedDeliveryTime,
+                ConfirmedReceivedBy = invoice?.ConfirmedReceivedBy,
+                Lines = lines,
+                OrderTotal = lines.Sum(l => l.LineTotal)
             };
         }
     }

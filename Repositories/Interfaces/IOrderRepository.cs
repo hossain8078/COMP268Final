@@ -8,5 +8,7 @@ namespace WWI.WebAPI.Repositories.Interfaces
             int customerId, string? search, DateOnly? fromDate, DateOnly? toDate, int page, int pageSize);
 
         Task<bool> CustomerHasOrdersAsync(int customerId);
+
+        Task<Order?> GetCustomerOrderWithDetailsAsync(int orderId, int customerId);
     }
 }

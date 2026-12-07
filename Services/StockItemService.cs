@@ -7,9 +7,11 @@ namespace WWI.WebAPI.Services
     public class StockItemService : IStockItemService
     {
         private readonly IStockItemRepository _stockItemRepo;
-        private readonly ILogger<SupplierService> _logger;
 
-        public StockItemService(IStockItemRepository repo, ILogger<SupplierService> logger)
+        // FIX (Alamgir): logger type was ILogger<SupplierService>; it must match this class
+        private readonly ILogger<StockItemService> _logger;
+
+        public StockItemService(IStockItemRepository repo, ILogger<StockItemService> logger)
         {
             _stockItemRepo = repo;
             _logger = logger;

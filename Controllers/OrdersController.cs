@@ -56,5 +56,30 @@ namespace WWI.WebAPI.Controllers
                 await _orderService.GetCustomerOrdersAsync(customerId, search, fromDate, toDate, page);
             return Ok(result);
         }
+
+        /// <summary>
+        /// US2: Returns one order's details and delivery status.
+        /// Returns 404 when the order belongs to another customer, so nothing is shown (AC8).
+        /// </summary>
+        /// GET: api/orders/73595?customerId=1
+        [HttpGet("{orderId:int}")]
+        [ProducesResponseType(typeof(OrderDetailsDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<OrderDetailsDTO>> GetOrderDetails(int orderId, [FromQuery] int customerId)
+        {
+            if (customerId <= 0)
+            {
+                return BadRequest("A valid customerId is required.");
+            }
+
+            OrderDetailsDTO? details = await _orderService.GetCustomerOrderDetailsAsync(orderId, customerId);
+            if (details == null)
+            {
+                return NotFound("Order not found");
+            }
+
+            return Ok(details);
+        }
     }
 }

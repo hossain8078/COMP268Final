@@ -7,7 +7,7 @@ namespace WWI.WebAPI.Repositories
 {
     /// <summary>
     /// Data access for customer orders.
-    ///     Uses the Entity: Order (Sales.Orders)
+    ///     Uses the Entities: Order (Sales.Orders), OrderLine (Sales.OrderLines), Invoice (Sales.Invoices)
     /// Returns entities only; mapping to DTOs happens in the OrderService.
     /// </summary>
     public class OrderRepository : IOrderRepository
@@ -79,6 +79,18 @@ namespace WWI.WebAPI.Repositories
         public async Task<bool> CustomerHasOrdersAsync(int customerId)
         {
             return await _context.Orders.AnyAsync(o => o.CustomerId == customerId);
+        }
+
+        /// <summary>
+        /// Returns an order with its lines and invoices, only if it belongs to the customer (US2, AC8).
+        /// </summary>
+        public async Task<Order?> GetCustomerOrderWithDetailsAsync(int orderId, int customerId)
+        {
+            return await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderLines)
+                .Include(o => o.Invoices)
+                .FirstOrDefaultAsync(o => o.OrderId == orderId && o.CustomerId == customerId);
         }
     }
 }

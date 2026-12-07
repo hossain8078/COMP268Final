@@ -6,5 +6,7 @@ namespace WWI.WebAPI.Services.Interfaces
     {
         Task<PagedResultDTO<OrderSummaryDTO>> GetCustomerOrdersAsync(
             int customerId, string? search, DateOnly? fromDate, DateOnly? toDate, int page);
+
+        Task<OrderDetailsDTO?> GetCustomerOrderDetailsAsync(int orderId, int customerId);
     }
 }

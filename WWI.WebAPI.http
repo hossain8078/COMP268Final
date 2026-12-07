@@ -1,6 +1,8 @@
+# FIX (Alamgir): replaced weatherforecast sample request with /dbtest
 @WWI.WebAPI_HostAddress = http://localhost:5160
 
-GET {{WWI.WebAPI_HostAddress}}/weatherforecast/
+### Database connection check
+GET {{WWI.WebAPI_HostAddress}}/dbtest
 Accept: application/json
 
 ###

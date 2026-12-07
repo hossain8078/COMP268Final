@@ -14,7 +14,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<WideWorldContext>(options => options.UseSqlServer("WWIConString"));
+// FIX (Alamgir): read the real connection string from appsettings.json
+// (the starter passed the text "WWIConString" instead of its value)
+
+builder.Services.AddDbContext<WideWorldContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("WWIConString")));
 
 //register dependency injection
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -31,6 +34,11 @@ builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IStockItemService, StockItemService>();
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 
+
+// FIX (Alamgir): register Invoice repository and service
+// (they were missing, so InvoicesController could not be created)
+builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
