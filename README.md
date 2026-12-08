@@ -1,5 +1,7 @@
 # WWI-API: Customer Order Portal
 
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/hossain8078/comp268final?utm_source=readme&utm_medium=badge)
+
 ## About WWI-API
 
 WWI-API is an ASP.NET Core Web API (.NET 9) for Wide World Importers (WWI). It is the back end of the **Customer Order Portal**, a self-service site where WWI customers can find their orders and check delivery status without phoning or emailing the company.
