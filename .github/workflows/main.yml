@@ -5,22 +5,27 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
-    #Operations TO-DO: Add manual trigger
+  # Manual trigger: adds a "Run workflow" button on the Actions tab
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
-  #Operations TO-DO: Replace or update steps to successfully trigger the workflow
+
     steps:
     - name: Checkout code
-
+      uses: actions/checkout@v4
 
     - name: Setup .NET
-
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 9.0.x
 
     - name: Restore dependencies
-
+      run: dotnet restore WWI.WebAPI.sln
 
     - name: Build solution
-
+      run: dotnet build WWI.WebAPI.sln --configuration Release --no-restore
 
     - name: Check code formatting
+      run: dotnet format WWI.WebAPI.sln --verify-no-changes --no-restore --verbosity diagnostic
