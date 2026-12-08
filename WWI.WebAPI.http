@@ -1,8 +1,37 @@
 # FIX (Alamgir): replaced weatherforecast sample request with /dbtest
+# Added US1 and US2 requests so the endpoints can be tested from Visual Studio.
+# Change customerId and orderId to match your local WWI data.
 @WWI.WebAPI_HostAddress = http://localhost:5160
+@customerId = 832
+@otherCustomerId = 1
+@orderId = 1
 
 ### Database connection check
 GET {{WWI.WebAPI_HostAddress}}/dbtest
+Accept: application/json
+
+### US1: all my orders, newest first (page 1)
+GET {{WWI.WebAPI_HostAddress}}/api/orders?customerId={{customerId}}&page=1
+Accept: application/json
+
+### US1: search by order number or PO number
+GET {{WWI.WebAPI_HostAddress}}/api/orders?customerId={{customerId}}&search={{orderId}}
+Accept: application/json
+
+### US1: filter by date range
+GET {{WWI.WebAPI_HostAddress}}/api/orders?customerId={{customerId}}&fromDate=2013-01-01&toDate=2013-12-31
+Accept: application/json
+
+### US1: reversed date range (expect 400)
+GET {{WWI.WebAPI_HostAddress}}/api/orders?customerId={{customerId}}&fromDate=2016-01-01&toDate=2013-01-01
+Accept: application/json
+
+### US2: order details and delivery status
+GET {{WWI.WebAPI_HostAddress}}/api/orders/{{orderId}}?customerId={{customerId}}
+Accept: application/json
+
+### US2: order that belongs to another customer (expect 404)
+GET {{WWI.WebAPI_HostAddress}}/api/orders/{{orderId}}?customerId={{otherCustomerId}}
 Accept: application/json
 
 ###

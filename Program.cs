@@ -29,7 +29,6 @@ builder.Services.AddScoped<IPersonRepository, PersonRepository>();
 
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
-builder.Services.AddScoped<IDeliveryService, DeliveryService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IStockItemService, StockItemService>();
 builder.Services.AddScoped<ISupplierService, SupplierService>();
