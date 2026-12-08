@@ -28,7 +28,7 @@ flowchart LR
 
     subgraph CI["GitHub Actions (on push, PR, manual)"]
         direction LR
-        A1[Checkout] --> A2[Setup .NET 9] --> A3[Restore] --> A4[Build] --> A5[Format check]
+        A1[Checkout] --> A2[Setup .NET 9] --> A3[Restore] --> A4[Build] --> A5[Format check] --> A6[Publish + upload artifact]
     end
 ```
 
@@ -120,7 +120,7 @@ Rules:
 
 ## GitHub Actions Pipeline
 
-The workflow in `.github/workflows/main.yml` runs on every push and pull request to `main`, and manually from the **Actions** tab (**Run workflow**). Its steps are: checkout code, set up .NET 9, restore dependencies, build the solution, and check code formatting with `dotnet format --verify-no-changes`.
+The workflow in `.github/workflows/main.yml` runs on every push and pull request to `main`, and manually from the **Actions** tab (**Run workflow**). Its steps are: checkout code, set up .NET 9, restore dependencies, build the solution, check code formatting with `dotnet format --verify-no-changes`, publish the API with `dotnet publish`, and upload the published files as the `wwi-api` build artifact.
 
 ## How To Run This Project
 
