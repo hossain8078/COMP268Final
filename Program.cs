@@ -71,7 +71,7 @@ app.MapGet("/dbtest", async (WideWorldContext db) =>
         return Results.Ok(new { Database = "Connected" });
     }
     catch (Exception ex)
-    { 
+    {
         return Results.Problem("Database connection failed: " + ex.Message);
     }
 });
