@@ -1,5 +1,7 @@
 # WWI-API: Customer Order Portal
 
+![CI Build](https://github.com/hossain8078/COMP268Final/actions/workflows/main.yml/badge.svg)
+
 ## About WWI-API
 
 WWI-API is an ASP.NET Core Web API (.NET 9) for Wide World Importers (WWI). It is the back end of the **Customer Order Portal**, a self-service site where WWI customers can find their orders and check delivery status without phoning or emailing the company.
@@ -22,7 +24,7 @@ The project started from the COMP268 (Enterprise Application Development 2) star
 flowchart LR
     C["Client<br/>Swagger UI / .http file"] -->|HTTP GET| CT["OrdersController<br/>/api/orders"]
     CT -->|validates input| S["OrderService<br/>paging, messages, delivery status"]
-    S -->|maps entities to DTOs| DTO["DTOs<br/>PagedResultDTO, OrderSummaryDTO,<br/>OrderDetailsDTO, OrderLineDTO"]
+    S -->|maps entities to DTOs| DTO["DTOs<br/>PagedResultDTO, OrderSummaryDTO,<br/>OrderDetailsDTO, OrderLineDTO,<br/>OrderStatusStepDTO"]
     S --> R["OrderRepository<br/>EF Core LINQ queries"]
     R --> DB[("SQL Server<br/>WideWorldImporters<br/>Sales.Orders, OrderLines, Invoices")]
 
@@ -115,7 +117,7 @@ Rules:
 
 1. Never commit directly to `main`. Branch from the latest `main`.
 2. Open a pull request into `main` (from Visual Studio or GitHub) when the work is ready.
-3. Another team member reviews the pull request, and the GitHub Actions build must pass before merging.
+3. Another team member reviews the pull request, and the GitHub Actions build must pass before merging. We have followed this since PR #5, when the pipeline was finished.
 4. Delete the branch after it is merged.
 
 ## GitHub Actions Pipeline
@@ -123,6 +125,8 @@ Rules:
 The workflow in `.github/workflows/main.yml` runs on every push and pull request to `main`, and manually from the **Actions** tab (**Run workflow**). Its steps are: checkout code, set up .NET 9, restore dependencies, build the solution, check code formatting with `dotnet format --verify-no-changes`, publish the API with `dotnet publish`, and upload the published files as the `wwi-api` build artifact.
 
 ## How To Run This Project
+
+You need the .NET 9 SDK, Visual Studio 2022 (17.12 or later) and SQL Server.
 
 1. Restore the Wide World Importers database on your local SQL Server. A `.bak` file is available from [Microsoft's sample releases](https://github.com/Microsoft/sql-server-samples/releases/tag/wide-world-importers-v1.0).
 2. Check the `WWIConString` connection string in `appsettings.json` and change the server name if you do not use `localhost`.
