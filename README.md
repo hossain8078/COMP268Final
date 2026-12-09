@@ -1,6 +1,6 @@
 # WWI-API: Customer Order Portal
 
-![CI Build](https://github.com/hossain8078/COMP268Final/actions/workflows/main.yml/badge.svg)
+![CI Build](https://github.com/hossain8078/COMP268Final/actions/workflows/main.yml/badge.svg) ![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white) ![EF Core](https://img.shields.io/badge/EF%20Core-ORM-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-WideWorldImporters-CC2927) ![Last commit](https://img.shields.io/github/last-commit/hossain8078/COMP268Final)
 
 ## About WWI-API
 
