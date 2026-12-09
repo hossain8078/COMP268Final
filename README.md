@@ -117,7 +117,7 @@ Rules:
 
 1. Never commit directly to `main`. Branch from the latest `main`.
 2. Open a pull request into `main` (from Visual Studio or GitHub) when the work is ready.
-3. Another team member reviews the pull request, and the GitHub Actions build must pass before merging. We have followed this since PR #5, when the pipeline was finished.
+3. Another team member reviews the pull request, and the GitHub Actions build must pass before merging. Every pull request has been reviewed by a teammate; the passing-build check applies from PR #5, when the pipeline was finished.
 4. Delete the branch after it is merged.
 
 ## GitHub Actions Pipeline
