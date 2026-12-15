@@ -2,6 +2,10 @@
 
 ![CI Build](https://github.com/hossain8078/COMP268Final/actions/workflows/main.yml/badge.svg) ![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white) ![EF Core](https://img.shields.io/badge/EF%20Core-ORM-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-WideWorldImporters-CC2927) ![Last commit](https://img.shields.io/github/last-commit/hossain8078/COMP268Final)
 
+**[Read the wiki](https://github.com/hossain8078/COMP268Final/wiki)** for both user stories and the code explained step by step.
+
+[Architecture](#architecture) · [Repo map](#repo-map) · [Team](#the-development-team) · [Features](#current-features) · [Branching](#branching-convention) · [Git history](#git-history) · [Pipeline](#github-actions-pipeline) · [How to run](#how-to-run-this-project) · [Known limits](#known-limits)
+
 ## About WWI-API
 
 WWI-API is an ASP.NET Core Web API (.NET 9) for Wide World Importers (WWI). It is the back end of the **Customer Order Portal**, a self-service site where WWI customers can find their orders and check delivery status without phoning or emailing the company.
@@ -105,6 +109,48 @@ class node_entities toneRose
 class node_customer toneIndigo
 ```
 
+### Request Flow
+
+What happens when a customer opens one order (US2):
+
+```mermaid
+sequenceDiagram
+    participant U as Client
+    participant C as OrdersController
+    participant S as OrderService
+    participant R as OrderRepository
+    participant D as SQL Server
+
+    U->>C: GET /api/orders/1?customerId=832
+    C->>S: GetCustomerOrderDetailsAsync(1, 832)
+    S->>R: GetCustomerOrderWithDetailsAsync(1, 832)
+    R->>D: order, lines and invoices for this customer
+    D-->>R: rows, or nothing
+    R-->>S: Order, or null
+    S-->>C: OrderDetailsDTO with the status, or null
+    C-->>U: 200 with JSON, or 404
+```
+
+## Repo Map
+
+```text
+COMP268Final/
+├── .github/workflows/main.yml    CI build
+├── Controllers/                  OrdersController has the endpoints, the rest are starter code
+├── Services/                     OrderService has the business rules
+│   └── Interfaces/
+├── Repositories/                 OrderRepository has the queries
+│   └── Interfaces/
+├── Data/
+│   ├── DTOs/                     Shape of the returned data
+│   └── WideWorldContext.cs       EF Core database context
+├── Models/                       34 entities scaffolded from the WWI database
+├── Program.cs                    Startup and dependency injection
+├── appsettings.json              Connection string
+├── WWI.WebAPI.http               Saved test requests
+└── WWI.WebAPI.sln
+```
+
 ## The Development Team
 
 **Team name:** Sprint Connect
@@ -185,6 +231,43 @@ Rules:
 3. Another team member reviews the pull request, and the GitHub Actions build must pass before merging. Every pull request has been reviewed by a teammate; the passing-build check applies from PR #5, when the pipeline was finished.
 4. Delete the branch after it is merged.
 
+## Git History
+
+```mermaid
+%%{init: {'gitGraph': {'mainBranchName': 'main', 'showCommitLabel': true}}}%%
+gitGraph
+    commit id: "starter code" type: HIGHLIGHT
+    commit id: "d09f7ec" tag: "Dec 4"
+    branch startup-config
+    commit id: "6edfaa5"
+    checkout main
+    merge startup-config tag: "PR #1"
+    branch us2-delivery-status
+    commit id: "081da6d"
+    checkout main
+    merge us2-delivery-status tag: "PR #2"
+    branch us1-orders
+    commit id: "71779de"
+    checkout main
+    merge us1-orders tag: "PR #4"
+    branch github-actions
+    commit id: "61552d4"
+    checkout main
+    merge github-actions tag: "PR #5"
+```
+
+| Pull request | Date | What changed |
+|---|---|---|
+| #1 | Dec 7, 2026 | Fixed the connection string, dependency injection and logger types |
+| #2 | Dec 7, 2026 | US2: delivery status |
+| #3 | Dec 7, 2026 | README with team, vision, features and branching |
+| #4 | Dec 7, 2026 | US1: order list and search |
+| #5 | Dec 7, 2026 | CI build and manual trigger |
+| #6 | Dec 8, 2026 | Architecture diagrams |
+| #7 | Dec 8, 2026 | Test requests, and removed unused starter code |
+| #8 | Dec 8, 2026 | Publish and upload steps in the pipeline |
+| #9 | Dec 8, 2026 | Final README check |
+
 ## GitHub Actions Pipeline
 
 The workflow in `.github/workflows/main.yml` runs on every push and pull request to `main`, and manually from the **Actions** tab (**Run workflow**). Its steps are: checkout code, set up .NET 9, restore dependencies, build the solution, check code formatting with `dotnet format --verify-no-changes`, publish the API with `dotnet publish`, and upload the published files as the `wwi-api` build artifact.
@@ -198,3 +281,12 @@ You need the .NET 9 SDK, Visual Studio 2022 (17.12 or later) and SQL Server.
 3. Open `WWI.WebAPI.sln` in Visual Studio and run the project.
 4. Go to `/swagger` on the https URL. Try `/dbtest` first; it returns "Connected" when the database connection works.
 5. Test the endpoints in Swagger or with the saved requests in `WWI.WebAPI.http`.
+
+## Known Limits
+
+- There is no sign-in, so `customerId` in the address stands in for the customer.
+- The sample data ends in 2016, so almost every order that is not delivered shows as delayed.
+- The order total is before tax.
+- The pipeline builds and packages the API but does not deploy it.
+
+More detail is in the [wiki](https://github.com/hossain8078/COMP268Final/wiki/Known-Limits).
